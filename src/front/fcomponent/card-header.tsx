@@ -24,6 +24,7 @@ export function CardHeader({ node, mode, actions, view = node.prefab?.type === "
             const value = root.icon;
             const name = value && typeof value === "object" && !Array.isArray(value) && "@path" in value && typeof value["@path"] === "string"
                 ? resolveData(data, value["@path"]) : value;
+            if (name === undefined || name === null || name === "") return;
             return renderA2UIIcon(name, compact ? 40 : 18, "okf-document-icon", "link");
         } catch { return undefined; }
     }, [payload, compact]);
@@ -61,7 +62,7 @@ export function CardHeader({ node, mode, actions, view = node.prefab?.type === "
     };
     const openLabel = homeFrame === undefined ? "Open original document" : "Jump";
     return <header className={`okf-card-header${compact ? " okf-icon-card" : ""}`} ref={header} title={homeFrame ? `${node.label}\nHome frame: ${homeFrame}` : compact ? node.label : undefined}>
-        {icon ?? <DocumentIcon nodeType={node.nodeType} className="okf-document-icon" size={compact ? 40 : 18} />}
+        {icon ?? <DocumentIcon icon={node.icon} className="okf-document-icon" size={compact ? 40 : 18} />}
         <NodeSearchTitle id={node.id} label={node.label} compact={compact} />
         <span className="okf-card-actions nodrag nopan" onPointerDown={event => event.stopPropagation()}
             onClick={event => event.stopPropagation()}>

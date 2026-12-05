@@ -26,7 +26,7 @@ test('A2UI definitions alone select views while native types and filenames remai
     const body = JSON.parse(options.body);
     calls.push({ route, body });
     let result;
-    if (route === '/api/attr/getBlockAttrs') result = body.id === 'doc' ? { 'custom-ontology-type': 'project' } : body.id === 'empty' ? { 'custom-ontology-type': 'a2ui' } : {};
+    if (route === '/api/attr/getBlockAttrs') result = body.id === 'doc' ? { 'custom-ontology-type': 'project', icon: '1f680' } : body.id === 'empty' ? { 'custom-ontology-type': 'a2ui' } : {};
     else if (route === '/api/block/getBlockIndex') result = { later: 4, first: 2 }[body.id];
     else if (body.stmt.includes('FROM refs')) result = [{ source: 'doc', target: 'ordinary' }];
     else if (body.stmt.includes('FROM spans')) result = [];
@@ -36,7 +36,7 @@ test('A2UI definitions alone select views while native types and filenames remai
     return Response.json({ code: 0, data: result });
   });
   const graph = await readVaultIndex();
-  assert.deepEqual(graph.nodes.find(node => node.id === 'doc'), { id: 'doc', label: 'Dashboard', parentId: 'parent', nodeType: 'project', prefab: { type: 'a2ui', payload: first } });
+  assert.deepEqual(graph.nodes.find(node => node.id === 'doc'), { id: 'doc', label: 'Dashboard', parentId: 'parent', nodeType: 'project', icon: '1f680', prefab: { type: 'a2ui', payload: first } });
   assert.equal(graph.nodes.find(node => node.id === 'empty').prefab, undefined);
   assert.equal(graph.nodes.find(node => node.id === 'ordinary').prefab, undefined);
   assert.ok(graph.edges.some(edge => edge.id === 'hierarchy:parent:doc'));
@@ -89,4 +89,23 @@ test('native Markdown links resolve block endpoints to documents and share refer
 test('failed native reads do not silently replace a prefab with empty content', async t => {
   t.mock.method(globalThis, 'fetch', async () => Response.json({ code: -1, msg: 'index unavailable' }));
   await assert.rejects(readVaultIndex(), /index unavailable/);
+});
+
+
+test('native icons share existing node metadata reads and retain empty, emoji and uploaded values on refresh', async t => {
+  const icons = { parent: '', doc: '1f469-200d-1f4bb', ordinary: 'custom/test.png' };
+  let reads = 0;
+  t.mock.method(globalThis, 'fetch', async (route, options) => {
+    const body = JSON.parse(options.body);
+    let data = [];
+    if (route === '/api/attr/getBlockAttrs') { reads++; data = { icon: icons[body.id] }; }
+    else if (body.stmt.includes("type = 'd'")) data = documents;
+    return Response.json({ code: 0, data });
+  });
+  for (const value of ['1f680', '', 'custom/changed.svg']) {
+    icons.doc = value;
+    const graph = await readVaultIndex();
+    for (const node of graph.nodes) assert.equal(node.icon, icons[node.id]);
+  }
+  assert.equal(reads, documents.length * 3);
 });

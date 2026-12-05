@@ -1,3 +1,5 @@
+import type { VaultNode } from "../../contracts/vault-graph";
+
 async function attributes<T>(route: "getBlockAttrs" | "setBlockAttrs", body: object): Promise<T> {
     const response = await fetch(`/api/attr/${route}`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
@@ -8,9 +10,13 @@ async function attributes<T>(route: "getBlockAttrs" | "setBlockAttrs", body: obj
     return result.data;
 }
 
-export async function readNodeType(id: string): Promise<string | undefined> {
+export async function readNodeMetadata(id: string): Promise<Pick<VaultNode, "nodeType" | "icon">> {
     const attrs = await attributes<Record<string, string>>("getBlockAttrs", { id });
-    return attrs["custom-ontology-type"] || undefined;
+    return { nodeType: attrs["custom-ontology-type"] || undefined, icon: attrs.icon };
+}
+
+export async function readNodeType(id: string): Promise<string | undefined> {
+    return (await readNodeMetadata(id)).nodeType;
 }
 
 export async function writeNodeType(id: string, nodeType: string): Promise<void> {
