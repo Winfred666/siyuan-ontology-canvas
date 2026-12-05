@@ -38,10 +38,10 @@ export async function proposedLintDocument(route: string, proposal: Proposal, re
     const template = document.createElement("template");
     template.innerHTML = content.dom;
     const tree = template.content;
-    let nodeType = attrs["custom-type"] || undefined;
+    let nodeType = attrs["custom-ontology-type"] || undefined;
     if (route.endsWith("setBlockAttrs")) {
-        if (proposal.id === id && proposal.attrs && "custom-type" in proposal.attrs) {
-            nodeType = proposal.attrs["custom-type"] || undefined;
+        if (proposal.id === id && proposal.attrs && "custom-ontology-type" in proposal.attrs) {
+            nodeType = proposal.attrs["custom-ontology-type"] || undefined;
         }
         if (proposal.id !== id) {
             const target = block(tree, proposal.id ?? "");
